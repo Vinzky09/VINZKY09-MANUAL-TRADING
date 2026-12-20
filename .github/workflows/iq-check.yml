@@ -1,0 +1,33 @@
+
+name: IQ API Connection Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify IQ API
+        env:
+          IQ_API_KEY: ${{ secrets.IQ_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          import urllib.request
+          import urllib.error
+
+          url = "https://partner.infinitequant.app/api/v1/whoami"
+          req = urllib.request.Request(
+              url,
+              headers={"Authorization": "Bearer " + os.environ["IQ_API_KEY"]}
+          )
+
+          try:
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  print("IQ API connection successful:", response.status)
+          except urllib.error.HTTPError as e:
+              print("IQ API returned HTTP status:", e.code)
+          except Exception as e:
+              print("Connection failed:", type(e).__name__)
+          PY
