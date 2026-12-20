@@ -4,131 +4,446 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VINZKY09 Manual Trading Dashboard</title>
+<title>VINZKY09 Manual Trading Terminal</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d16;color:#e8edf5;font-family:Arial,sans-serif}
-header{padding:20px 24px;background:#101827;border-bottom:1px solid #273449;display:flex;justify-content:space-between;align-items:center}
-h2{margin:0;color:#55d6a3}
-small{color:#8493a8}
-main{padding:22px;max-width:1500px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.card,.panel{background:#111b2b;border:1px solid #26364d;border-radius:12px;padding:18px}
-.value{font-size:25px;font-weight:bold;margin-top:12px}
-.green{color:#36d69b}.red{color:#ff6478}
-.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px}
-h3{margin-top:0}
-select,input{width:100%;padding:12px;background:#091321;color:white;border:1px solid #35465d;border-radius:7px;margin:7px 0 14px}
-button{border:0;padding:13px;border-radius:7px;font-weight:bold;cursor:pointer}
-.buy{background:#13a979;color:white}.sell{background:#d8495c;color:white}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-table{width:100%;border-collapse:collapse;margin-top:12px}
-th,td{text-align:left;padding:12px 7px;border-bottom:1px solid #28364a;font-size:13px}
-.notice{padding:12px;background:#2b2617;border:1px solid #66552b;border-radius:8px;color:#f5d58a;margin-top:15px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:12px}header{padding:16px}}
+:root {
+  color-scheme: dark;
+  --bg:#080b12;
+  --panel:#111827;
+  --panel2:#0d1420;
+  --line:#263244;
+  --muted:#91a0b5;
+  --text:#edf3fb;
+  --gold:#f5b900;
+  --green:#19c784;
+  --red:#f15b6c;
+  --blue:#3992ff;
+}
+* { box-sizing:border-box }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;
+}
+.wrap { max-width:1450px; margin:auto; padding:18px }
+header {
+  display:flex; justify-content:space-between;
+  align-items:center; flex-wrap:wrap; gap:12px;
+  margin-bottom:18px;
+}
+.brand { font-size:20px; font-weight:900; letter-spacing:2px }
+.brand span { color:var(--gold) }
+.sub { color:var(--muted); font-size:12px }
+.badge,.pill {
+  display:inline-block; padding:5px 10px;
+  border-radius:20px; font-size:11px; font-weight:700;
+  border:1px solid var(--line);
+}
+.badge { color:#ffd45b; border-color:#765b10 }
+.pill { background:#1a293c; color:#c7d9f2 }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.panel {
+  min-width:0; padding:16px;
+  border:1px solid var(--line); border-radius:14px;
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+}
+.wide { grid-column:1/-1 }
+.section { margin:0 0 14px; font-size:15px }
+.metrics {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:10px; margin-bottom:14px;
+}
+.metric {
+  background:#0b111c; border:1px solid var(--line);
+  padding:13px; border-radius:10px;
+}
+.metric small { display:block; color:var(--muted); font-size:11px }
+.metric strong { display:block; font-size:21px; margin-top:5px }
+.account-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:10px; margin-bottom:14px;
+}
+.account {
+  padding:15px; background:#0b111c;
+  border:1px solid var(--line); border-radius:12px;
+}
+.account h3 { margin:8px 0; font-size:15px }
+.account .amount { font-size:24px; font-weight:850; color:var(--gold) }
+.account p { color:var(--muted); font-size:12px }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.row>* { flex:1 }
+.field { display:flex; flex-direction:column; gap:5px; margin-bottom:11px }
+label { color:var(--muted); font-size:11px }
+input,select {
+  width:100%; min-width:0; padding:11px;
+  color:var(--text); background:#080e18;
+  border:1px solid #344257; border-radius:8px;
+  font:inherit;
+}
+button {
+  border:0; border-radius:9px; padding:11px 14px;
+  font-weight:800; cursor:pointer;
+}
+button:disabled { opacity:.4; cursor:not-allowed }
+.buy { background:var(--green); color:#04150e }
+.sell { background:var(--red); color:#21070b }
+.ghost { background:#1b293c; color:#dce8f7; border:1px solid #344257 }
+.buttons { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.notice {
+  background:#241d0b; border:1px solid #6b5316;
+  color:#ffdf85; border-radius:9px;
+  padding:11px; font-size:12px; margin:12px 0;
+}
+.info {
+  background:#0c2034; border:1px solid #24527b;
+  color:#b8dcff; border-radius:9px;
+  padding:11px; font-size:12px; margin:12px 0;
+}
+.chart {
+  height:440px; overflow:hidden;
+  border:1px solid var(--line); border-radius:10px;
+  background:#080e18;
+}
+.chart iframe { width:100%; height:100%; border:0 }
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 }
+.tabs button { padding:7px 11px; background:#172235; color:#c7d4e6 }
+.tabs button.active { background:var(--gold); color:#1a1400 }
+.tablewrap { overflow:auto }
+table { width:100%; border-collapse:collapse; font-size:12px }
+th,td {
+  text-align:left; padding:11px 8px;
+  border-bottom:1px solid var(--line); white-space:nowrap;
+}
+th { color:var(--muted) }
+.muted { color:var(--muted) }
+.footer { margin:18px 2px; color:#718096; font-size:11px }
+@media(max-width:850px) {
+  .grid { grid-template-columns:1fr }
+  .metrics { grid-template-columns:repeat(2,1fr) }
+  .account-grid { grid-template-columns:1fr }
+  .chart { height:340px }
+  .wrap { padding:11px }
+}
 </style>
 </head>
+
 <body>
+<div class="wrap">
+
 <header>
- <div>
-  <h2>VINZKY09</h2>
-  <small>MANUAL TRADING TERMINAL</small>
- </div>
- <div><small>INFINITE QUANT • DEMO INTERFACE</small></div>
+  <div>
+    <div class="brand">VINZKY09 <span>MANUAL TERMINAL</span></div>
+    <div class="sub">Personal trading workspace · Infinite Quant</div>
+  </div>
+  <div class="row">
+    <span class="badge">IQ CONNECTION: PENDING</span>
+    <span class="pill">MANUAL MODE</span>
+  </div>
 </header>
 
-<main>
- <div class="cards">
-  <div class="card"><small>ACCOUNT</small><div class="value">IQ $50K</div></div>
-  <div class="card"><small>ACCOUNT BALANCE</small><div class="value">$50,000.00</div></div>
-  <div class="card"><small>EQUITY</small><div class="value">$50,000.00</div></div>
-  <div class="card"><small>OPEN P&L</small><div class="value green">$0.00</div></div>
- </div>
+<h3 class="section">ACCOUNT MANAGEMENT</h3>
 
- <div class="layout">
-  <section class="panel">
-   <h3>Market Watch</h3>
-   <label>Asset Category</label>
-   <select id="category" onchange="loadAssets()">
-    <option>Crypto</option>
-    <option>Commodities & Metals</option>
-    <option>Forex</option>
-    <option>Stocks</option>
-    <option>Indices</option>
-   </select>
-   <label>Trading Symbol</label>
-   <select id="symbol"></select>
-   <div class="notice">Market prices will appear here after the IQ market-data connection is configured.</div>
-   <h3 style="margin-top:25px">Open Positions</h3>
-   <table>
-    <thead><tr><th>Symbol</th><th>Side</th><th>Lot</th><th>Entry</th><th>SL</th><th>TP</th><th>Status</th></tr></thead>
-    <tbody id="positions"><tr><td colspan="7">No positions yet</td></tr></tbody>
-   </table>
+<div class="account-grid">
+
+  <section class="account">
+    <span class="pill">VIEW ONLY</span>
+    <h3>$50K Instant Funded</h3>
+    <div class="amount">$50,000</div>
+    <p>Account identification previously returned by IQ.</p>
+    <p>Balance, equity, positions and history: awaiting verified API access.</p>
+    <strong style="color:var(--blue)">NO ORDER EXECUTION</strong>
   </section>
 
-  <section class="panel">
-   <h3>Manual Order</h3>
-   <label>Account</label>
-   <select><option>IQ Instant Funded $50K</option><option>Future $100K Reward Account (not connected)</option></select>
-   <label>Order Type</label>
-   <select id="orderType"><option>Market Order</option><option>Limit Order</option></select>
-   <label>Lot Size</label>
-   <input id="lot" type="number" value="0.01" min="0.01" step="0.01">
-   <label>Entry Price (optional)</label>
-   <input id="entry" type="number" placeholder="Market price">
-   <label>Stop Loss</label>
-   <input id="sl" type="number" placeholder="Stop loss price">
-   <label>Take Profit</label>
-   <input id="tp" type="number" placeholder="Take profit price">
-   <div class="actions">
-    <button class="buy" onclick="preview('BUY')">BUY</button>
-    <button class="sell" onclick="preview('SELL')">SELL</button>
-   </div>
-   <div class="notice" id="message">Preview only. No real orders will be sent.</div>
+  <section class="account">
+    <span class="pill">MANUAL TRADING</span>
+    <h3>Vinzky09 the Great</h3>
+    <div class="amount">Agent Competition Book</div>
+    <p>Reserved for your manual BUY and SELL decisions.</p>
+    <p>Algorithm performance monitoring is separate from order execution.</p>
+    <strong style="color:var(--gold)">MANUAL MODE REQUESTED</strong>
   </section>
- </div>
 
- <div class="panel" style="margin-top:18px">
-  <h3>Risk Management</h3>
-  <div class="cards">
-   <div><small>Risk per trade</small><div class="value">1%</div></div>
-   <div><small>Maximum daily loss</small><div class="value">Set in IQ</div></div>
-   <div><small>Trading mode</small><div class="value">Manual</div></div>
+  <section class="account">
+    <span class="pill">FUTURE ACCOUNTS</span>
+    <h3>Algorithm Performance Rewards</h3>
+    <div class="amount">—</div>
+    <p>Future reward accounts will be reserved for manual trading.</p>
+    <strong style="color:var(--gold)">MANUAL MODE</strong>
+  </section>
+
+</div>
+
+<h3 class="section">ACCOUNT OVERVIEW</h3>
+
+<section class="metrics">
+  <div class="metric">
+    <small>ACCOUNT BALANCE</small>
+    <strong id="balance">—</strong>
   </div>
- </div>
-</main>
+  <div class="metric">
+    <small>EQUITY</small>
+    <strong id="equity">—</strong>
+  </div>
+  <div class="metric">
+    <small>DAILY P&L</small>
+    <strong id="dailyPnl">—</strong>
+  </div>
+  <div class="metric">
+    <small>DRAWDOWN</small>
+    <strong id="drawdown">—</strong>
+  </div>
+</section>
+
+<div class="grid">
+
+  <section class="panel">
+    <h3 class="section">MARKET WATCH</h3>
+
+    <div class="row">
+      <div class="field">
+        <label>ASSET CLASS</label>
+        <select id="assetClass">
+          <option>Crypto</option>
+          <option>Forex</option>
+          <option>Stocks</option>
+          <option>Indices</option>
+          <option>Commodities & Metals</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>INSTRUMENT</label>
+        <select id="symbol"></select>
+      </div>
+    </div>
+
+    <div class="info">
+      Chart prices are supplied by TradingView, not confirmed as IQ execution prices.
+      Verify the symbol and quote source before trading.
+    </div>
+
+    <div class="chart">
+      <iframe
+        id="chartFrame"
+        title="TradingView market chart"
+        src="https://www.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=%23080e18&theme=dark&style=1&timezone=Asia%2FManila&withdateranges=1&hideideas=1&studies=[]"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 class="section">MANUAL ORDER WORKSPACE</h3>
+
+    <div class="field">
+      <label>TRADING ACCOUNT</label>
+      <select id="tradeAccount">
+        <option value="competition">Vinzky09 the Great — Agent Competition Book</option>
+        <option value="future">Future reward account — when available</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>ORDER TYPE</label>
+      <select id="orderType">
+        <option>Market</option>
+        <option>Limit</option>
+        <option>Stop</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>LOT SIZE</label>
+        <input id="lotSize" type="number" min="0" step="0.01" placeholder="0.01">
+      </div>
+      <div class="field">
+        <label>SYMBOL</label>
+        <input id="orderSymbol" value="XAUUSD" readonly>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>STOP LOSS PRICE</label>
+        <input id="stopLoss" type="number" step="any" placeholder="Optional">
+      </div>
+      <div class="field">
+        <label>TAKE PROFIT PRICE</label>
+        <input id="takeProfit" type="number" step="any" placeholder="Optional">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>TRADE NOTE</label>
+      <input id="tradeNote" placeholder="Your reason for entering">
+    </div>
+
+    <div class="buttons">
+      <button class="buy" disabled>BUY — API NOT VERIFIED</button>
+      <button class="sell" disabled>SELL — API NOT VERIFIED</button>
+    </div>
+
+    <div class="notice">
+      Order execution is intentionally disabled. IQ's official order endpoint,
+      account permissions, and manual-trading eligibility must be verified first.
+      This page cannot submit live trades.
+    </div>
+
+    <p class="sub">
+      The $50K Instant Funded account is not selectable here and cannot receive
+      orders from this workspace.
+    </p>
+  </section>
+
+  <section class="panel wide">
+    <h3 class="section">OPEN POSITIONS</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ACCOUNT</th>
+            <th>SYMBOL</th>
+            <th>SIDE</th>
+            <th>SIZE</th>
+            <th>ENTRY</th>
+            <th>MARK</th>
+            <th>STOP LOSS</th>
+            <th>TAKE PROFIT</th>
+            <th>UNREALIZED P&L</th>
+          </tr>
+        </thead>
+        <tbody id="positions">
+          <tr>
+            <td colspan="9" class="muted">
+              Positions are not connected. IQ returned an authorization error
+              on the previously tested positions request.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 class="section">INSTANT FUNDED ACCOUNT DETAILS</h3>
+    <div class="info">VIEW-ONLY ACCOUNT</div>
+    <p>Account: $50K Instant Funded</p>
+    <p>Balance: <strong id="fundedBalance">Awaiting IQ API</strong></p>
+    <p>Equity: <strong id="fundedEquity">Awaiting IQ API</strong></p>
+    <p>Open positions: <strong>Awaiting IQ API</strong></p>
+    <p>Trading history: <strong>Awaiting IQ API</strong></p>
+    <p>Drawdown: <strong>Awaiting IQ API</strong></p>
+    <p>Status: <strong>Account detected; details not connected</strong></p>
+  </section>
+
+  <section class="panel">
+    <h3 class="section">ALGORITHM MONITOR</h3>
+    <span class="pill">Vinzky09 the Great</span>
+    <p>Book: Agent Competition Book</p>
+    <p>Execution preference: Manual trading</p>
+    <p>Algorithm performance: Not connected</p>
+    <p>Historical results: Awaiting verified IQ data</p>
+    <div class="notice">
+      This dashboard does not stop, pause, or modify your running algorithm.
+      Confirm the execution-mode change with IQ before changing the live setup.
+    </div>
+  </section>
+
+</div>
+
+<div class="footer">
+  VINZKY09 MANUAL TERMINAL · GitHub Pages
+  <br>
+  Public dashboard only. Never put IQ API keys, passwords, or private credentials
+  in this HTML file or any public GitHub repository.
+</div>
+
+</div>
 
 <script>
-const assets={
- "Crypto":["BTCUSD","ETHUSD","SOLUSD","XRPUSD","TAOUSD","HYPEUSD","BNBUSD","DOGEUSD","ADAUSD","AVAXUSD","LINKUSD","DOTUSD","TRXUSD","LTCUSD","BCHUSD","SUIUSD","ARBUSD","NEARUSD","ALGOUSD","UNIUSD","AAVEUSD","CRVUSD","XMRUSD","ZECUSD","ENAUSD","ZROUSD","KPEPEUSD","PUMPUSD","WLDUSD","ASTERUSD"],
- "Commodities & Metals":["XAUUSD","XAGUSD","WTIUSD"],
- "Forex":["EURUSD","GBPUSD","AUDUSD","USDCAD"],
- "Stocks":[],
- "Indices":[]
+const lists = {
+  "Crypto": [
+    "BTCUSD","ETHUSD","SOLUSD","XRPUSD","TAOUSD","HYPEUSD",
+    "BNBUSD","DOGEUSD","ADAUSD","AVAXUSD","LINKUSD","DOTUSD",
+    "TRXUSD","LTCUSD","BCHUSD","SUIUSD","ARBUSD","NEARUSD",
+    "ALGOUSD","UNIUSD","AAVEUSD","CRVUSD","XMRUSD","ZECUSD",
+    "ENAUSD","ZROUSD","KPEPEUSD","PUMPUSD","WLDUSD","ASTERUSD"
+  ],
+  "Forex": ["AUDUSD","EURUSD","USDCAD"],
+  "Stocks": [
+    "NVDAUSD","TSLAUSD","METAUSD","AMDUSD","COINUSD",
+    "MSTRUSD","INTCUSD","MUUSD","SNDKUSD","CRCLUSD","MRVLUSD"
+  ],
+  "Indices": ["SP500USD","XYZ100USD","EWYUSD"],
+  "Commodities & Metals": ["XAUUSD","XAGUSD","WTIUSD"]
 };
-function loadAssets(){
- const category=document.getElementById("category").value;
- const select=document.getElementById("symbol");
- select.innerHTML="";
- (assets[category]||[]).forEach(s=>{
-  const o=document.createElement("option");
-  o.textContent=s;o.value=s;select.appendChild(o);
- });
- if(!select.options.length){
-  const o=document.createElement("option");
-  o.textContent="Awaiting verified IQ symbols";
-  select.appendChild(o);
- }
+
+const assetClass = document.getElementById("assetClass");
+const symbol = document.getElementById("symbol");
+const chartFrame = document.getElementById("chartFrame");
+const orderSymbol = document.getElementById("orderSymbol");
+
+function updateSymbols() {
+  const items = lists[assetClass.value] || [];
+  symbol.innerHTML = "";
+
+  items.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    symbol.appendChild(option);
+  });
+
+  updateChart();
 }
-function preview(side){
- const symbol=document.getElementById("symbol").value;
- const lot=Number(document.getElementById("lot").value);
- if(!lot||lot<=0){alert("Enter a valid lot size.");return;}
- document.getElementById("message").textContent=
- "PREVIEW ONLY: "+side+" "+lot+" lot of "+symbol+
- ". No order was sent. IQ execution is not connected.";
+
+function updateChart() {
+  const selected = symbol.value || "XAUUSD";
+  orderSymbol.value = selected;
+
+  // Explicit chart-provider mappings only.
+  const mappings = {
+    "XAUUSD": "OANDA:XAUUSD",
+    "XAGUSD": "OANDA:XAGUSD",
+    "EURUSD": "OANDA:EURUSD",
+    "GBPUSD": "OANDA:GBPUSD",
+    "AUDUSD": "OANDA:AUDUSD",
+    "USDCAD": "OANDA:USDCAD",
+    "BTCUSD": "BITSTAMP:BTCUSD",
+    "ETHUSD": "BITSTAMP:ETHUSD"
+  };
+
+  const tvSymbol = mappings[selected];
+
+  if (!tvSymbol) {
+    chartFrame.src = "about:blank";
+    chartFrame.parentElement.innerHTML =
+      '<div style="padding:30px;text-align:center;color:#91a0b5">' +
+      'No verified TradingView symbol mapping for ' +
+      selected +
+      '. Choose a supported symbol or verify its chart source.' +
+      '</div>';
+    return;
+  }
+
+  chartFrame.src =
+    "https://www.tradingview.com/widgetembed/?symbol=" +
+    encodeURIComponent(tvSymbol) +
+    "&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0" +
+    "&toolbarbg=%23080e18&theme=dark&style=1" +
+    "&timezone=Asia%2FManila&withdateranges=1&hideideas=1";
 }
-loadAssets();
+
+assetClass.addEventListener("change", updateSymbols);
+symbol.addEventListener("change", updateChart);
+
+updateSymbols();
 </script>
 </body>
 </html>
