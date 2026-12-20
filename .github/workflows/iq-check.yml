@@ -1,39 +1,57 @@
 
-name: IQ API Diagnostic
+name: IQ Account Data Test
 
 on:
   workflow_dispatch:
 
 jobs:
-  test:
+  account-data:
     runs-on: ubuntu-latest
     steps:
-      - name: Check IQ API access
+      - name: Fetch IQ account and positions
         env:
           IQ_KEY: ${{ secrets.IQ_KEY }}
         run: |
           python - <<'PY'
           import os
+          import json
           import urllib.request
           import urllib.error
 
-          url = "https://partner.infinitequant.app/api/v1/accounts"
-          req = urllib.request.Request(
-              url,
-              headers={
-                  "Authorization": "Bearer " + os.environ["IQ_KEY"],
-                  "Accept": "application/json",
-                  "User-Agent": "VINZKY09-Dashboard/1.0"
-              }
-          )
+          BASE = "https://partner.infinitequant.app/api/v1"
+          KEY = os.environ["IQ_KEY"]
 
-          try:
-              with urllib.request.urlopen(req, timeout=20) as response:
-                  print("HTTP:", response.status)
-                  print(response.read().decode()[:5000])
-          except urllib.error.HTTPError as error:
-              print("HTTP:", error.code)
-              print("Response:", error.read().decode()[:3000])
-          except Exception as error:
-              print("Connection error:", str(error))
+          def get(path):
+              req = urllib.request.Request(
+                  BASE + path,
+                  headers={
+                      "Authorization": f"Bearer {KEY}",
+                      "Accept": "application/json"
+                  }
+              )
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  return json.loads(r.read().decode())
+
+          data = get("/accounts")
+          accounts = data.get("accounts", [])
+
+          print("Accounts found:", len(accounts))
+
+          for account in accounts:
+              account_id = account.get("account_id")
+              label = account.get("label", "Unknown")
+
+              print("\nAccount:", label)
+
+              if not account_id:
+                  print("Missing account ID")
+                  continue
+
+              positions = get(
+                  f"/accounts/{account_id}/positions"
+              )
+
+              print("Positions response:")
+              print(json.dumps(positions, indent=2)[:5000])
+
           PY
